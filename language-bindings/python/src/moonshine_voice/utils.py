@@ -106,6 +106,7 @@ def load_wav_file(file_path: str | Path) -> Tuple[list[float], int]:
                 break
 
             chunk_size = struct.unpack("<I", f.read(4))[0]
+            padded_size = chunk_size + (chunk_size & 1)
 
             if chunk_id == b"fmt ":
                 found_fmt = True
@@ -122,8 +123,8 @@ def load_wav_file(file_path: str | Path) -> Tuple[list[float], int]:
                 bits_per_sample = struct.unpack("<H", f.read(2))[0]
 
                 # Skip any extra fmt bytes
-                if chunk_size > 16:
-                    f.read(chunk_size - 16)
+                if padded_size > 16:
+                    f.read(padded_size - 16)
 
                 if audio_format != 1:
                     raise ValueError(
@@ -141,7 +142,7 @@ def load_wav_file(file_path: str | Path) -> Tuple[list[float], int]:
                 break
             else:
                 # Skip unknown chunks
-                f.seek(chunk_size, os.SEEK_CUR)
+                f.seek(padded_size, os.SEEK_CUR)
 
         if not found_fmt:
             raise ValueError("No fmt chunk found in WAV file")
