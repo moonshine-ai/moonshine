@@ -139,7 +139,7 @@ def download_file(
     # completed download, so a present, matching file is already the final
     # artifact. Skip filelock/requests/tqdm so a cached transcribe does not
     # load urllib3.
-    if dest.exists() and _file_matches(dest, expected_sha256, expected_size, None):
+    if dest.exists() and _file_matches(dest, expected_sha256, expected_size, expected_crc32c):
         return dest
 
     _ensure_download_deps()
@@ -147,7 +147,7 @@ def download_file(
         # Recheck under the lock: another process may have finished the
         # download while we waited, or dest may be a stale mismatch.
         if dest.exists():
-            if _file_matches(dest, expected_sha256, expected_size, None):
+            if _file_matches(dest, expected_sha256, expected_size, expected_crc32c):
                 return dest
             dest.unlink()
 
