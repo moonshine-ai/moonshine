@@ -26,6 +26,8 @@ We distribute the library through the most widely-used package managers for each
 
 === "Python"
 
+    Current macOS Python wheels require an `arm64` Python on Apple silicon.
+
     The Python package is [hosted on PyPi](https://pypi.org/project/moonshine-voice/), so all you should need to do to install it is `pip install moonshine-voice`, and then `import moonshine_voice` in your project.
 
     #### Command-line tools

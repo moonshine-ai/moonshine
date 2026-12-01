@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Phonon voices work in the browser. The WebAssembly ONNX Runtime predated Phonon and lacked its `Elu` kernel, and a catalog voice supplied as bytes was looked for on disk.
 - Phonon voices no longer download the language's G2P dictionary and model (about 24 MB for English); they read text directly and never used them.
 - Phonon voices are listed by `voices()` before `phonon/voices.json` has been downloaded, and on the web, where the catalog never reaches a filesystem.
+- The macOS Python installation guide identifies the Apple silicon requirement and explains pip's fallback to older universal2 wheels on x86_64 (GitHub issue #255).
 
 ## [0.1.6]
 
