@@ -16,6 +16,8 @@ Full guides, models, and API reference are at **[moonshine-voice.readthedocs.io]
 
 ## Quickstart
 
+On macOS, use an `arm64` Python on Apple silicon to install the Python package.
+
 <!-- doc-test: parse-only -->
 ```bash
 pip install moonshine-voice

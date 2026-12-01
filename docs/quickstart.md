@@ -21,6 +21,10 @@
 
 === "Python"
 
+    Current macOS Python wheels require an `arm64` Python on Apple silicon.
+    On `x86_64` Python, pip may select an older `universal2` wheel with
+    incompatible native libraries.
+
     <!-- doc-test: parse-only -->
     ```bash
     pip install moonshine-voice
