@@ -3,7 +3,9 @@ Debug
 .vs/
 *.obj
 moonshine-voice-windows-x86_64/
+moonshine-voice-windows-arm64/
 models/
 beckett.wav
 test-output.txt
 x64/
+ARM64/

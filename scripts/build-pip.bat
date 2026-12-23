@@ -57,7 +57,11 @@ cd /d "%PYTHON_DIR%"
 if errorlevel 1 exit /b 1
 
 if exist ".venv" rmdir /s /q ".venv"
-uv venv
+REM On ARM64, uv can otherwise pick an emulated x64 Python, which gives the wrong
+REM wheel tag.
+set "UV_PYTHON_ARG="
+if "%PROCESSOR_ARCHITECTURE%"=="ARM64" set "UV_PYTHON_ARG=--python cpython-windows-aarch64"
+uv venv %UV_PYTHON_ARG%
 if errorlevel 1 exit /b 1
 
 call .venv\Scripts\activate.bat
@@ -78,7 +82,7 @@ if exist "wheelhouse" rmdir /s /q "wheelhouse"
 mkdir "dist" 2>nul
 mkdir "wheelhouse" 2>nul
 
-uv build --wheel --out-dir dist
+uv build %UV_PYTHON_ARG% --wheel --out-dir dist
 if errorlevel 1 exit /b 1
 
 REM Upload to PyPI if "upload" argument is provided

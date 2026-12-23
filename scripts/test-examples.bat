@@ -12,6 +12,12 @@ set "REPO_ROOT_DIR=!REPO_ROOT_DIR:~0,-1!"
 set "EXAMPLE_DIR="
 set "WORK_ROOT="
 set "DOWNLOADED=0"
+set "TAR_NAME=windows-cli-transcriber.tar.gz"
+set "VS_PLATFORM=x64"
+if "%PROCESSOR_ARCHITECTURE%"=="ARM64" (
+    set "TAR_NAME=windows-cli-transcriber-arm64.tar.gz"
+    set "VS_PLATFORM=ARM64"
+)
 
 if /I "%~1"=="--local" (
   set "EXAMPLE_DIR=%~2"
@@ -28,13 +34,13 @@ set "EXAMPLE_DIR=!WORK_ROOT!\cli-transcriber"
 set "DOWNLOADED=1"
 
 echo [test-examples] Downloading latest windows-cli-transcriber release...
-curl -fL https://github.com/moonshine-ai/moonshine/releases/latest/download/windows-cli-transcriber.tar.gz -o "!WORK_ROOT!\windows-cli-transcriber.tar.gz"
+curl -fL https://github.com/moonshine-ai/moonshine/releases/latest/download/!TAR_NAME! -o "!WORK_ROOT!\!TAR_NAME!"
 if errorlevel 1 exit /b 1
-tar -xzf "!WORK_ROOT!\windows-cli-transcriber.tar.gz" -C "!WORK_ROOT!"
+tar -xzf "!WORK_ROOT!\!TAR_NAME!" -C "!WORK_ROOT!"
 if errorlevel 1 exit /b 1
 
 :build_example
-echo [test-examples] Building cli-transcriber (Release^|x64)...
+echo [test-examples] Building cli-transcriber (Release^|!VS_PLATFORM!)...
 cd /d "!EXAMPLE_DIR!"
 
 REM Resolve MSBuild from the VS2022 (v143) install via vswhere so this works in a
@@ -51,9 +57,9 @@ if exist "!MSBUILD_LIST!" del "!MSBUILD_LIST!" 2>nul
 if not defined MSBUILD set "MSBUILD=msbuild"
 echo [test-examples] Using MSBuild: !MSBUILD!
 
-"!MSBUILD!" cli-transcriber.sln /t:Clean /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /nologo
+"!MSBUILD!" cli-transcriber.sln /t:Clean /p:Configuration=Release /p:Platform=!VS_PLATFORM! /p:PlatformToolset=v143 /nologo
 if errorlevel 1 goto fail
-"!MSBUILD!" cli-transcriber.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /nologo
+"!MSBUILD!" cli-transcriber.sln /p:Configuration=Release /p:Platform=!VS_PLATFORM! /p:PlatformToolset=v143 /nologo
 if errorlevel 1 goto fail
 
 if not exist "models\medium-streaming-en\streaming_config.json" (
@@ -68,7 +74,7 @@ if not exist "beckett.wav" (
 echo [test-examples] Running cli-transcriber on beckett.wav...
 set "OUTPUT_FILE=!EXAMPLE_DIR!\test-output.txt"
 del /q "!OUTPUT_FILE!" 2>nul
-"x64\Release\cli-transcriber.exe" --wav-path beckett.wav > "!OUTPUT_FILE!" 2>&1
+"!VS_PLATFORM!\Release\cli-transcriber.exe" --wav-path beckett.wav > "!OUTPUT_FILE!" 2>&1
 if errorlevel 1 (
   type "!OUTPUT_FILE!"
   goto fail

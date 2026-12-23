@@ -14,6 +14,11 @@ set "STAGE_ROOT=!REPO_ROOT_DIR!\build\windows-cli-transcriber-stage"
 if exist "!STAGE_ROOT!" rmdir /s /q "!STAGE_ROOT!"
 set "STAGE_DIR=!STAGE_ROOT!\cli-transcriber"
 set "TAR_NAME=windows-cli-transcriber.tar.gz"
+set "ARCH=x86_64"
+if "%PROCESSOR_ARCHITECTURE%"=="ARM64" (
+    set "TAR_NAME=windows-cli-transcriber-arm64.tar.gz"
+    set "ARCH=arm64"
+)
 set "MODEL_URL=https://download.moonshine.ai/model/medium-streaming-en/quantized_26_11_07"
 set "BECKETT_URL=https://github.com/moonshine-ai/moonshine/raw/refs/heads/main/test-assets/beckett.wav"
 
@@ -23,10 +28,10 @@ if errorlevel 1 exit /b 1
 
 echo [publish-examples] Staging cli-transcriber example...
 mkdir "!STAGE_DIR!"
-robocopy "!SOURCE_DIR!" "!STAGE_DIR!" /E /XD moonshine-voice-windows-x86_64 x64 .vs /XF *.user >nul
+robocopy "!SOURCE_DIR!" "!STAGE_DIR!" /E /XD moonshine-voice-windows-!ARCH! !ARCH! x64 .vs /XF *.user >nul
 if errorlevel 8 exit /b 1
 
-tar -xzf "!REPO_ROOT_DIR!\moonshine-voice-windows-x86_64.tar.gz" -C "!STAGE_DIR!"
+tar -xzf "!REPO_ROOT_DIR!\moonshine-voice-windows-!ARCH!.tar.gz" -C "!STAGE_DIR!"
 if errorlevel 1 exit /b 1
 
 set "MODEL_DIR=!STAGE_DIR!\models\medium-streaming-en"

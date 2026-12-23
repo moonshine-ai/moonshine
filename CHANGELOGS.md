@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [0.1.7]
 
+### Added
+
+- Native Windows ARM64 support for the Python wheel, C++ library and `cli-transcriber` example.
+
 ### Changed
 
 - Streaming updates do less decoder work: cross-attention keys and values are computed once per memory frame and appended, and after a draft token is rejected the rest of last update's text is re-verified in one call instead of regenerated token by token (GitHub issue #236).

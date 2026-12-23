@@ -42,7 +42,11 @@ if errorlevel 1 exit /b 1
 REM A throwaway venv so the modules are tested against exactly the wheel that
 REM will be uploaded, not whatever is already installed on this machine.
 if exist ".venv-pytest" rmdir /s /q ".venv-pytest"
-uv venv .venv-pytest
+REM On ARM64, uv can otherwise pick an emulated x64 Python, which cannot
+REM install the ARM64 wheel.
+set "UV_PYTHON_ARG="
+if "%PROCESSOR_ARCHITECTURE%"=="ARM64" set "UV_PYTHON_ARG=--python cpython-windows-aarch64"
+uv venv %UV_PYTHON_ARG% .venv-pytest
 if errorlevel 1 exit /b 1
 
 REM Install the built wheel (which pulls in the runtime deps: numpy,

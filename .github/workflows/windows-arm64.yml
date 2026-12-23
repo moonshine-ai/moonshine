@@ -1,0 +1,62 @@
+name: Windows ARM64
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: ['dev-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-11-arm
+    timeout-minutes: 90
+    env:
+      # The runner image has VS2026, which includes the v143 toolset that
+      # publish-binary.bat pins.
+      CMAKE_GENERATOR: Visual Studio 18 2026
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Only the embedded sources are needed on Windows, not every LFS file.
+      - name: Fetch embedded sources
+        run: git lfs pull --include="core/cpp-annote/src/*,core/moonshine-tts/src/*"
+
+      - name: Build C++ library
+        shell: cmd
+        run: call scripts\publish-binary.bat
+
+      # publish-binary.bat does not stop on build errors, so check its output.
+      - name: Check C++ library archive
+        shell: bash
+        run: |
+          files="$(tar -tzf moonshine-voice-windows-arm64.tar.gz)"
+          for f in moonshine.lib bin-tokenizer.lib ort-utils.lib \
+              moonshine-utils.lib onnxruntime.lib onnxruntime.dll; do
+            grep -q "/lib/$f" <<< "$files" || { echo "::error::Missing $f"; exit 1; }
+          done
+
+      - name: Build Python wheel
+        shell: cmd
+        run: |
+          python -m pip install uv
+          if errorlevel 1 exit /b 1
+          call scripts\build-pip.bat
+
+      - name: Upload C++ library
+        uses: actions/upload-artifact@v7
+        with:
+          name: moonshine-voice-windows-arm64
+          path: moonshine-voice-windows-arm64.tar.gz
+          if-no-files-found: error
+
+      - name: Upload Python wheel
+        uses: actions/upload-artifact@v7
+        with:
+          name: python-wheel-windows-arm64
+          path: language-bindings/python/dist/*win_arm64.whl
+          if-no-files-found: error

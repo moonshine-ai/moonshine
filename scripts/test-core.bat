@@ -56,10 +56,12 @@ cd /d "!BUILD_DIR!"
 if errorlevel 1 exit /b 1
 
 set "BUILD_TYPE=Debug"
+set "VS_PLATFORM=x64"
+if "%PROCESSOR_ARCHITECTURE%"=="ARM64" set "VS_PLATFORM=ARM64"
 REM Pin to the VS2022 (v143) toolset so the tests exercise the same toolchain we
 REM ship to users, even when a newer Visual Studio (e.g. VS2026/v145) is also
 REM installed on the box. See github.com/moonshine-ai/moonshine/issues/125.
-cmake .. -G "Visual Studio 17 2022" -A x64 -T v143
+cmake .. -G "Visual Studio 17 2022" -A !VS_PLATFORM! -T v143
 if errorlevel 1 exit /b 1
 cmake --build . --config !BUILD_TYPE!
 if errorlevel 1 exit /b 1
@@ -67,7 +69,7 @@ if errorlevel 1 exit /b 1
 cd /d "!REPO_ROOT_DIR!\test-assets"
 if errorlevel 1 exit /b 1
 
-set "PATH=!REPO_ROOT_DIR!\core\third-party\onnxruntime\lib\windows\x64;%PATH%"
+set "PATH=!REPO_ROOT_DIR!\core\third-party\onnxruntime\lib\windows\!VS_PLATFORM!;%PATH%"
 
 "!BUILD_DIR!\bin-tokenizer\!BUILD_TYPE!\bin-tokenizer-test.exe"
 if errorlevel 1 exit /b 1
