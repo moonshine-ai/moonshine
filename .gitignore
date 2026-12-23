@@ -44,7 +44,9 @@ xcuserdata/
 /examples/c++/text-to-speech
 Package.resolved
 /examples/windows/cli-transcriber/moonshine-voice-windows-x86_64/
+/examples/windows/cli-transcriber/moonshine-voice-windows-arm64/
 /examples/windows/cli-transcriber/x64/
+/examples/windows/cli-transcriber/ARM64/
 /tiny-log.txt
 /moonshine-eval-results.xlsx
 /moonshine-eval-detailed-results.xlsx
