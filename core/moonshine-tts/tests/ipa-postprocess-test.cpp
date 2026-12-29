@@ -172,13 +172,28 @@ TEST_CASE("normalize_german_ipa_piper_style") {
   CHECK(normalize_german_ipa_piper_style(std::string("abˌt") + kBar +
                                          "\xca\x83" + "ɛkə") ==
         std::string("abˌt") + "\xca\x83" + "ɛkə");
-  // ɐ̯ → ɾ; ʁ → ɾ.
+  // ɐ̯ → ɾ; position-based ʁ (onset kept, intervocalic → r, coda → ɾ).
   CHECK(normalize_german_ipa_piper_style(std::string("jaː\xc9\x90\xcc\xaf")) ==
         std::string("jaː\xc9\xbe"));
   CHECK(normalize_german_ipa_piper_style(std::string("f\xca\x81"
                                                      "ɔ")) ==
-        std::string("f\xc9\xbe"
+        std::string("f\xca\x81"
                     "ɔ"));
+  CHECK(normalize_german_ipa_piper_style("v\xC9\x9B\xCB\x90\xCA\x81\xC9\x99") ==
+        "v\xC9\x9B\xCB\x90r\xC9\x99");  // vɛːʁə → vɛːrə
+  CHECK(normalize_german_ipa_piper_style("v\xC9\x9B\xCA\x81t\xC9\x90") ==
+        "v\xC9\x9B\xC9\xBEt\xC9\x90");  // vɛʁtɐ → vɛɾtɐ
+  CHECK(normalize_german_ipa_piper_style("ja\xCB\x90\xCA\x81") ==
+        "ja\xCB\x90\xC9\xBE");  // jaːʁ → jaːɾ
+  CHECK(normalize_german_ipa_piper_style("ba\xCB\x88\xCA\x81\xC9\x94k") ==
+        "ba\xCB\x88r\xC9\x94k");  // baˈʁɔk → baˈrɔk
+  CHECK(normalize_german_ipa_piper_style("ba\xCA\x81\xCB\x88\xC9\x94k") ==
+        "bar\xCB\x88\xC9\x94k");  // baʁˈɔk → barˈɔk
+  CHECK(normalize_german_ipa_piper_style(
+            "\xCB\x88\xCA\x8A\xCA\x81\xCB\x8C" "alt") ==
+        "\xCB\x88\xCA\x8Ar\xCB\x8C" "alt");  // ˈʊʁˌalt → ˈʊrˌalt
+  CHECK(normalize_german_ipa_piper_style("das \xCB\x88\xCA\x81o\xCB\x90t") ==
+        "das \xCB\x88\xCA\x81o\xCB\x90t");  // das ˈʁoːt kept
   // Abbreviation ``.:`` before a word (no double space).
   CHECK(
       normalize_german_ipa_piper_style(std::string("\xcb\x88\xc9\x9b\xc5\x8b"

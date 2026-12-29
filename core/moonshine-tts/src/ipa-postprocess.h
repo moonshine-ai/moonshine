@@ -26,9 +26,11 @@ void repair_ascii_c_combining_cedilla_to_ccedilla_utf8(std::string& ipa_utf8);
 std::string normalize_russian_ipa_piper_style(std::string ipa);
 
 /// Rewrite German IPA from Moonshine lexicon/rules toward Piper /
-/// espeak-ng-style strings (NFC; tie-bar affricates → digraphs; ɐ̯ and ʁ → ɾ;
-/// ``.:`` from abbreviations → ``. `` for cleaner word-boundary spacing before
-/// the next phoneme run).
+/// espeak-ng-style strings (NFC; tie-bar affricates → digraphs; ɐ̯ → ɾ;
+/// position-based ʁ → r between vowels ignoring stress/length/combining marks,
+/// ɾ after a vowel before a consonant or word end, preserved in onset/cluster
+/// positions; ``.:`` from abbreviations → ``. `` for cleaner word-boundary
+/// spacing before the next phoneme run).
 std::string normalize_german_ipa_piper_style(std::string ipa);
 
 /// Rewrite Mandarin Chinese IPA from Moonshine lexicon G2P (academic IPA with
