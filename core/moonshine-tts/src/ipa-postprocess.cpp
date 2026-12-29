@@ -71,6 +71,90 @@ void apply_korean_post_normalize_ipa(std::string& s) {
   }
 }
 
+bool is_german_ipa_vowel_cp(char32_t cp) {
+  switch (cp) {
+    case U'a':
+    case U'e':
+    case U'i':
+    case U'o':
+    case U'u':
+    case U'y':
+    case U'\u00E6':  // æ
+    case U'\u00F8':  // ø
+    case U'\u0153':  // œ
+    case U'\u0250':  // ɐ
+    case U'\u0251':  // ɑ
+    case U'\u0254':  // ɔ
+    case U'\u0259':  // ə
+    case U'\u025B':  // ɛ
+    case U'\u025C':  // ɜ
+    case U'\u0268':  // ɨ
+    case U'\u026A':  // ɪ
+    case U'\u0275':  // ɵ
+    case U'\u028A':  // ʊ
+    case U'\u028F':  // ʏ
+      return true;
+    default:
+      return false;
+  }
+}
+
+bool is_ipa_rhotic_skip_cp(char32_t cp) {
+  return cp == U'\u02C8' || cp == U'\u02CC' ||  // ˈ or ˌ
+         cp == U'\u02D0' || cp == U'\u02D1' ||  // ː or ˑ
+         (cp >= U'\u0300' && cp <= U'\u036F');  // combining diacritics
+}
+
+// Map German ʁ (U+0281) by syllable position, skipping stress, length, and
+// combining marks when inspecting neighbors:
+// - Keep ʁ in onset/cluster positions (e.g. ʁeˈɡiːna, das ˈʁoːt, fʁɔ).
+// - Intervocalic VʁV (e.g. vɛːʁə, baˈʁɔk, baʁˈɔk, fəˈʁaɪ̯n, ˈʊʁˌalt) → r.
+// - Post-vocalic before a consonant, separator, or word end → ɾ (U+027E).
+void apply_german_rhotic_positions(std::string& s) {
+  static constexpr std::string_view kUvuR = "\xca\x81";  // ʁ (U+0281)
+  if (s.find(kUvuR) == std::string::npos) {
+    return;
+  }
+  const std::u32string cps = utf8_str_to_u32(s);
+  std::string out;
+  out.reserve(s.size());
+  for (size_t i = 0; i < cps.size(); ++i) {
+    const char32_t cp = cps[i];
+    if (cp != U'\u0281') {  // ʁ
+      utf8_append_codepoint(out, cp);
+      continue;
+    }
+    bool prev_is_vowel = false;
+    size_t p = i;
+    while (p > 0) {
+      --p;
+      if (is_ipa_rhotic_skip_cp(cps[p])) {
+        continue;
+      }
+      prev_is_vowel = is_german_ipa_vowel_cp(cps[p]);
+      break;
+    }
+    if (!prev_is_vowel) {
+      utf8_append_codepoint(out, cp);
+      continue;
+    }
+    bool next_is_vowel = false;
+    for (size_t q = i + 1; q < cps.size(); ++q) {
+      if (is_ipa_rhotic_skip_cp(cps[q])) {
+        continue;
+      }
+      next_is_vowel = is_german_ipa_vowel_cp(cps[q]);
+      break;
+    }
+    if (next_is_vowel) {
+      out.push_back('r');
+    } else {
+      utf8_append_codepoint(out, U'\u027E');  // ɾ
+    }
+  }
+  s = std::move(out);
+}
+
 // U+0361 COMBINING DOUBLE INVERTED BREVE between consonants (narrow IPA tie
 // bar) → espeak digraph.
 void apply_german_ipa_piper_style(std::string& s) {
@@ -92,10 +176,8 @@ void apply_german_ipa_piper_style(std::string& s) {
   static const std::string kTurnedACombBreve("\xc9\x90\xcc\xaf");  // ɐ + U+032F
   static const std::string kAlveolarTap("\xc9\xbe");               // ɾ
   replace_utf8_all(s, kTurnedACombBreve, kAlveolarTap);
-  // Uvular fricative/approximant ʁ (U+0281) → ɾ for Piper/de voice inventory
-  // overlap.
-  static const std::string kUvuR("\xca\x81");
-  replace_utf8_all(s, kUvuR, kAlveolarTap);
+  // Position-based uvular fricative/approximant ʁ (U+0281) mapping.
+  apply_german_rhotic_positions(s);
   // Abbreviation ``.:`` before the next IPA run (e.g. ``engl.: foo``). Prefer
   // ``.: `` → ``. `` to avoid a double space when the colon was already
   // followed by a separator.
